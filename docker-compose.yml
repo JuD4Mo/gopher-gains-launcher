@@ -1,0 +1,137 @@
+# Levantar todo:  docker compose up
+#   Frontend -> http://localhost:4200
+#   API      -> http://localhost:8080/api/v1
+#   Keycloak -> http://localhost:8081        (consola: admin / admin)
+#   Correos  -> http://localhost:8025        (aquí llegan los correos de prueba)
+#
+# El código se monta desde tu disco: al guardar un cambio, Air recompila el
+# backend y Angular recarga el navegador. No hay que reconstruir nada.
+#
+# Todas las claves de este archivo son SOLO para desarrollo local.
+
+name: gopher-gains
+
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gopher-gains-db
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d gopher-gains-db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Crea la base de datos de Keycloak si todavía no existe, y termina.
+  keycloak-db:
+    image: postgres:16
+    environment:
+      PGHOST: database
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    command:
+      - sh
+      - -c
+      - psql -tAc "select 1 from pg_database where datname='keycloak'" | grep -q 1 || createdb keycloak
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # Bandeja de correo falsa: recibe verificaciones y cambios de contraseña.
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # El archivo de importación solo se lee la primera vez, cuando el realm no existe.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://database:5432/keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: postgres
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # El navegador usa localhost:8081; el backend entra por la red interna.
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    depends_on:
+      keycloak-db:
+        condition: service_completed_successfully
+      mail:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./docker/keycloak/import:/opt/keycloak/data/import:ro
+      - ./docker/keycloak/theme:/opt/keycloak/themes/gopher-gains:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  backend:
+    build:
+      context: ./docker
+      dockerfile: backend.Dockerfile
+    # Vigila también .sql porque las migraciones van dentro del binario.
+    command: ["air", "-c", ".air.toml", "-build.include_ext", "go,sql"]
+    environment:
+      # Dentro del contenedor Go no puede leer el repositorio Git; sin esto no compila.
+      GOFLAGS: "-buildvcs=false"
+    depends_on:
+      database:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./gopher-gains:/app
+      # La API lee su configuración de /app/.env. Esta versión apunta al contenedor "database".
+      - ./docker/backend.env:/app/.env:ro
+      - backend_tmp:/app/tmp
+      - go_mod:/go/pkg/mod
+      - go_build:/root/.cache/go-build
+
+  frontend:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    environment:
+      NG_CLI_ANALYTICS: "false"
+    # Instala dependencias solo si package-lock.json cambió desde la última vez.
+    command:
+      - sh
+      - -c
+      - |
+        if ! sha256sum -c node_modules/.lock.sha256 >/dev/null 2>&1; then
+          npm ci && sha256sum package-lock.json > node_modules/.lock.sha256 || exit 1
+        fi
+        exec npm start -- --host 0.0.0.0
+    init: true
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:4200:4200"
+    volumes:
+      - ./gopher-gains-front:/app
+      - front_node_modules:/app/node_modules
+      - front_angular_cache:/app/.angular
+
+volumes:
+  postgres_data:
+  backend_tmp:
+  go_mod:
+  go_build:
+  front_node_modules:
+  front_angular_cache:
