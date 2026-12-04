@@ -1,0 +1,67 @@
+{
+  "realm": "gopher-gains",
+  "displayName": "Gopher Gains",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(8) and notUsername(undefined) and notEmail(undefined)",
+  "accessTokenLifespan": 300,
+  "loginTheme": "gopher-gains",
+  "smtpServer": { "host": "mail", "port": "1025", "from": "no-reply@gophergains.test", "fromDisplayName": "Gopher Gains", "ssl": "false", "starttls": "false", "auth": "false" },
+  "roles": { "realm": [ { "name": "admin", "description": "Manages members, exercises, default routines and assignments" } ] },
+  "clients": [
+    {
+      "clientId": "gopher-gains-web",
+      "name": "Gopher Gains",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:4200/*" },
+      "protocolMappers": [
+        {
+          "name": "api audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.client.audience": "gopher-gains-api", "access.token.claim": "true", "id.token.claim": "false" }
+        }
+      ]
+    },
+    {
+      "clientId": "gopher-gains-api",
+      "name": "Gopher Gains API",
+      "publicClient": false,
+      "secret": "dev-only-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-gopher-gains-api", "enabled": true, "serviceAccountClientId": "gopher-gains-api",
+      "clientRoles": { "realm-management": ["manage-users", "view-users"] }
+    },
+    {
+      "username": "admin@gophergains.test", "email": "admin@gophergains.test", "emailVerified": true, "enabled": true,
+      "firstName": "Demo", "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "gopher-dev-1", "temporary": false }],
+      "realmRoles": ["default-roles-gopher-gains", "admin"]
+    },
+    {
+      "username": "member@gophergains.test", "email": "member@gophergains.test", "emailVerified": true, "enabled": true,
+      "firstName": "Demo", "lastName": "Member",
+      "credentials": [{ "type": "password", "value": "gopher-dev-1", "temporary": false }],
+      "realmRoles": ["default-roles-gopher-gains"]
+    }
+  ]
+}

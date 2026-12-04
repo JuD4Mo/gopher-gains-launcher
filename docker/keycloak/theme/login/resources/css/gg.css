@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime&display=swap');
+/* Same tokens as src/styles.css of the frontend. */
+:root { color-scheme: light dark; --ground: #F0EFE7; --ink: #121512; --soft: #535C51; --edge: #6f786b; --danger: #96301F; }
+@media (prefers-color-scheme: dark) { :root { --ground: #121512; --ink: #F0EFE7; --soft: #A6AEA1; --edge: #899184; --danger: #E89A86; } }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.5 Archivo, 'Arial Narrow', Arial, sans-serif; }
+.door { min-height: 100dvh; display: grid; grid-template-columns: 7fr 5fr; }
+.left { position: relative; isolation: isolate; overflow: hidden; background: #121512; color: #F0EFE7; padding: 3vw clamp(16px, 3.4vw, 56px); display: flex; align-items: end; }
+.left::before { content: ''; position: absolute; z-index: -1; width: min(88%, 92vh); aspect-ratio: 1; right: -3%; top: 3%; background: url(../img/gopher-sticker.svg) center / contain no-repeat; }
+.left::after { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .54 0 0 0 0 .57 0 0 0 0 .52 0 0 0 -9 4.6'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#kc-header { width: 100%; }
+/* the drawn logo; the text stays for screen readers */
+#kc-header-wrapper { width: min(58%, 520px); aspect-ratio: 1.5; rotate: -4deg; color: transparent; font-size: 1px; background: url(../img/logo-dark.svg) left bottom / contain no-repeat; }
+.right { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 40px clamp(16px, 3.4vw, 56px); min-width: 0; }
+h1 { margin: 0; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: .86; font-size: clamp(44px, 5vw, 76px); overflow-wrap: anywhere; }
+h2 { font-size: 20px; } hr { border: 0; border-top: 2px solid var(--ink); }
+form { display: grid; gap: 24px; }
+.fld { display: grid; gap: 4px; }
+.lab, label { font-weight: 700; font-size: 15px; }
+.in, input[type=text], input[type=email], input[type=password] { width: 100%; min-height: 48px; background: transparent; color: inherit; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; font: inherit; font-size: 20px; padding: 6px 0; }
+.in:focus { outline: 0; border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.in[aria-invalid=true] { border-color: var(--danger); }
+.pass { position: relative; } .pass .in { padding-right: 80px; }
+.see { position: absolute; right: 0; top: 0; height: 48px; min-width: 64px; background: none; border: 0; color: var(--soft); font: inherit; text-align: right; cursor: pointer; padding: 0; }
+.see::after { content: 'Show'; text-decoration: underline; text-underline-offset: 4px; }
+.pass:has(input[type=text]) .see::after { content: 'Hide'; }
+.required { color: var(--danger); } .subtitle { color: var(--soft); }
+.bad { color: var(--danger); font-weight: 600; }
+.say:empty, .say > :empty { display: none; }
+.say { border-left: 6px solid #304B37; padding: 6px 0 6px 14px; font-weight: 600; }
+.alert-error, .say.pf-m-danger { border-color: var(--danger); }
+.opts { grid-template-columns: 1fr auto; align-items: center; }
+.opts label, .checkbox label { font-weight: 400; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-color: #304B37; }
+a { color: inherit; text-underline-offset: 4px; display: inline-flex; min-height: 44px; align-items: center; }
+p a { display: inline; }
+.btn, input[type=submit], button[type=submit] { width: 100%; min-height: 64px; border: 0; border-radius: 0; background: var(--ink); color: var(--ground); font: inherit; font-stretch: 110%; font-weight: 800; font-size: 20px; cursor: pointer; }
+.btn:hover { background: #304B37; color: #F0EFE7; }
+.btn.line { background: none; color: inherit; border: 2px solid var(--ink); }
+#kc-info, #kc-registration-container { border-top: 2px solid var(--ink); padding-top: 12px; }
+#kc-info #kc-registration-container { border: 0; padding: 0; }
+.kc-tooltip-text { font-size: 15px; } #kc-username { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+a:focus-visible, .btn:focus-visible, .see:focus-visible, input:focus-visible { outline: 3px solid var(--edge); outline-offset: 3px; }
+@media (max-width: 860px) { .door { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .left { min-height: 34dvh; } #kc-header-wrapper { width: 62%; } .right { justify-content: start; } }
