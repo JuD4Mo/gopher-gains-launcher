@@ -1,0 +1,8 @@
+[submodule "gopher-gains"]
+	path = gopher-gains
+	url = https://github.com/JuD4Mo/gopher-gains.git
+	branch = main
+[submodule "gopher-gains-front"]
+	path = gopher-gains-front
+	url = https://github.com/JuD4Mo/gopher-gains-front.git
+	branch = main
