@@ -85,7 +85,7 @@ docker compose down                                              # stop; data st
   the one on the phone to update without losing data: it must be signed with
   the same key and have a version that is not lower.
 - **Desktop installers:** pushing a `v*` tag to `gopher-gains-front` builds
-  Windows, macOS and Linux installers in GitHub Actions, as a draft release.
+  Windows, macOS and Linux installers in GitHub Actions and publishes them as a release.
 
 There is no deployed server yet: release builds talk to `localhost`, so away
 from a machine running this stack they work in guest mode only.
