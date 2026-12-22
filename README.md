@@ -66,6 +66,9 @@ Dumps and backups are not committed.
 
 ### Useful commands
 
+`make` lists shortcuts for the common ones: `make up`, `make test`, `make apk`,
+`make apk-install`, `make versions` and more. Without make:
+
 ```bash
 docker compose logs -f backend                                   # API logs
 docker compose exec backend sh -c 'go vet ./... && go test ./...'
@@ -77,7 +80,7 @@ docker compose down                                              # stop; data st
 
 ## Builds
 
-- **Android APK:** `sh gopher-gains-front/tools/build-apk.sh`. It builds in
+- **Android APK:** `make apk` (or `sh gopher-gains-front/tools/build-apk.sh`). It builds in
   Docker and writes `gopher-gains-front/dist/gopher-gains.apk`. Install it over
   the one on the phone to update without losing data: it must be signed with
   the same key and have a version that is not lower.
