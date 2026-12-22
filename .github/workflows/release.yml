@@ -1,0 +1,43 @@
+# Makes a GitHub release for a version tag. A launcher release records which commit of the API and the app
+# go together. Pushing a tag runs it; for a tag that already exists, run it
+# from the Actions tab.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag, e.g. v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "Projects in this release:"
+            echo
+            git ls-tree "$TAG" gopher-gains gopher-gains-front | while read -r _ _ sha path; do
+              echo "- [$path](https://github.com/JuD4Mo/$path/tree/$sha) at \`${sha:0:7}\`"
+            done
+            prev=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+            changes=$(git log --no-merges --format='- %s (%h)' ${prev:+$prev..}"$TAG" | grep -v 'chore: update submodules' || true)
+            if [ -n "$changes" ]; then echo; echo "Launcher changes:"; echo; echo "$changes"; fi
+          } > notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file notes.md --title "Gopher Gains $TAG"
