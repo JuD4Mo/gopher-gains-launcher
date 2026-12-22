@@ -40,4 +40,4 @@ jobs:
             changes=$(git log --no-merges --format='- %s (%h)' ${prev:+$prev..}"$TAG" | grep -v 'chore: update submodules' || true)
             if [ -n "$changes" ]; then echo; echo "Launcher changes:"; echo; echo "$changes"; fi
           } > notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file notes.md --title "Gopher Gains $TAG"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file notes.md --title "$TAG"
